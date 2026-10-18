@@ -1,26 +1,26 @@
-# Timestamp Batching
+# Zeitstempel-Batching
 
-Let's learn how Mirror sends around messages.
+Schauen wir uns an, wie Mirror Nachrichten verschickt.
 
 ## Batching
 
-Every message that you send will be batched until the end of the frame in order to minimize bandwidth and transport calls. For example, if you send a lot of 10 byte messages then we can usually fit \~120 of them into one **MTU** sized batch of around 1200 bytes.
+Jede Nachricht, die du sendest, wird bis zum Ende des Frames gebündelt, um Bandbreite und Transportaufrufe zu minimieren. Wenn du zum Beispiel viele Nachrichten mit je 10 Byte sendest, können wir meist \~120 davon in einen Batch von **MTU**-Größe mit etwa 1200 Byte packen.
 
-For the Transport, it's pretty convenient to send around messages in 1200 byte chunks _(see_ [_MTU_](https://en.wikipedia.org/wiki/Maximum\_transmission\_unit)_)_. Messages larger than **MTU** are sent as a single batch. To be exact, the Transport decides the batch siz that Mirror aims for via `Transport.GetBatchThreshold()`.
+Für den Transport ist es recht praktisch, Nachrichten in Blöcken von 1200 Byte zu versenden _(siehe_ [_MTU_](https://en.wikipedia.org/wiki/Maximum\_transmission\_unit)_)_. Nachrichten, die größer als die **MTU** sind, werden als einzelner Batch gesendet. Genau genommen legt der Transport über `Transport.GetBatchThreshold()` die Batchgröße fest, die Mirror anstrebt.
 
-Mirror batching is bidirectional. Which means that both the client and the server batch their messages and flush them out at the end of the frame.
+Das Batching in Mirror ist bidirektional. Das heißt, dass sowohl der Client als auch der Server ihre Nachrichten bündeln und am Ende des Frames abschicken.
 
 {% hint style="success" %}
-In short, batching significantly reduces bandwidth and improves performance.
+Kurz gesagt reduziert Batching die Bandbreite erheblich und verbessert die Leistung.
 {% endhint %}
 
-## Timestamps
+## Zeitstempel
 
-For some networking components, it's useful to know exactly when a message was _sent by the remote_.
+Für manche Netzwerkkomponenten ist es nützlich, genau zu wissen, wann eine Nachricht _von der Gegenseite gesendet wurde_.
 
-For example, `NetworkTransform` receives the server's positions and then interpolates between them. For a smooth interpolation, we need to exactly reconstruct what happened on the server. For that, we need to know _when_ an object has been at a certain position on the server.
+`NetworkTransform` empfängt zum Beispiel die Positionen des Servers und interpoliert dann zwischen ihnen. Für eine flüssige Interpolation müssen wir genau rekonstruieren, was auf dem Server passiert ist. Dafür müssen wir wissen, _wann_ sich ein Objekt auf dem Server an einer bestimmten Position befand.
 
-The obvious solution is to simply send both `timestamp` and `position` every time:
+Die naheliegende Lösung ist, jedes Mal sowohl `timestamp` als auch `position` zu senden:
 
 ```csharp
 [Rpc]
@@ -30,24 +30,24 @@ public void RpcPositionUpdate(float timestamp, Vector3 position)
 }
 ```
 
-In fact, that's what an early version of our new `NetworkTransform` component did.
+Genau das hat eine frühe Version unserer neuen `NetworkTransform`-Komponente getan.
 
-For the above code, we pay a significant bandwidth cost because for every position message, we also need to include a 4 byte `float` (or even better, an 8 byte `double` for higher precision). When synchronizing large worlds, the bandwidth would add up quickly.
+Der obige Code kostet erheblich Bandbreite, denn zu jeder Positionsnachricht müssen wir zusätzlich einen `float` mit 4 Byte senden (oder besser noch einen `double` mit 8 Byte für höhere Genauigkeit). Bei der Synchronisation großer Welten würde sich die Bandbreite schnell summieren.
 
-`NetworkTransform` is only one of many components. Several others might need timestamps too, which would increase bandwidth even further.
+`NetworkTransform` ist nur eine von vielen Komponenten. Mehrere andere brauchen eventuell ebenfalls Zeitstempel, was die Bandbreite noch weiter erhöhen würde.
 
-To make life easier, Mirror includes _an 8 byte_ `double` _precision_ `timestamp` in every Batch. Instead of including it in every message, we include it once per \~1200 byte batch which is barely noticeable when it comes to bandwidth.
+Um es einfacher zu machen, fügt Mirror jedem Batch einen `timestamp` _mit 8 Byte_ in `double`-_Genauigkeit_ hinzu. Statt ihn in jede Nachricht aufzunehmen, fügen wir ihn nur einmal pro Batch von \~1200 Byte ein, was bei der Bandbreite kaum auffällt.
 
-For any message handler in Mirror, you can get the timestamp from the batch it arrived with via `NetworkConnection.remoteTimeStamp`.
+Für jeden Nachrichtenhandler in Mirror kannst du den Zeitstempel des Batches, mit dem die Nachricht angekommen ist, über `NetworkConnection.remoteTimeStamp` abrufen.
 
-* On the **client**, all object data arrives in messages/batches from the server. So at any given time, you can find out when an object's `Rpc`/`OnDeserialize`/`OnMessage` handler was sent by the server via  `NetworkClient.connection.remoteTimeStamp`.
-  * Note that on the client, we don't use an object's `connectionToServer` because only the player owned objects have connections to the server. Instead we use the client's `NetworkClient.connection` to server, which is always guaranteed to be there.
-* On the **server**, only player owned objects get messages from player connections. So at any given time, you can find otu when object's `Cmd`/`OnDeserialize`/`OnMessage` handler was sent by the client via `connectionToClient.remoteTimeStamp`.
+* Auf dem **Client** kommen alle Objektdaten in Nachrichten bzw. Batches vom Server an. Daher kannst du jederzeit über `NetworkClient.connection.remoteTimeStamp` herausfinden, wann der `Rpc`-, `OnDeserialize`- oder `OnMessage`-Handler eines Objekts vom Server gesendet wurde.
+  * Beachte, dass wir auf dem Client nicht die `connectionToServer` eines Objekts verwenden, weil nur Objekte im Besitz eines Spielers eine Verbindung zum Server haben. Stattdessen nutzen wir die Verbindung des Clients zum Server, `NetworkClient.connection`, die garantiert immer vorhanden ist.
+* Auf dem **Server** erhalten nur Objekte im Besitz eines Spielers Nachrichten von Spielerverbindungen. Daher kannst du jederzeit über `connectionToClient.remoteTimeStamp` herausfinden, wann der `Cmd`-, `OnDeserialize`- oder `OnMessage`-Handler eines Objekts vom Client gesendet wurde.
 
 {% hint style="info" %}
-**Timestamp Batching** is Mirror's unique approach to general purpose world synchronization. \
+**Zeitstempel-Batching** ist Mirrors einzigartiger Ansatz für universelle Weltsynchronisation. \
 \
-For example, Quake's Delta Snapshots are ideal for FPS games where the whole world fits into one world state message, while not being ideal for larger MMO sized worlds with lots of entities. Or perhaps you are working on a multiplayer text adventure with barely any world state, but still lots of network messages.\
+Quakes Delta Snapshots sind zum Beispiel ideal für Ego-Shooter, bei denen die ganze Welt in eine einzige Weltzustandsnachricht passt, eignen sich aber weniger für größere Welten in MMO-Größe mit vielen Entitäten. Oder vielleicht arbeitest du an einem Mehrspieler-Textadventure mit kaum Weltzustand, aber trotzdem vielen Netzwerknachrichten.\
 \
-**Timestamp Batching** fits well into Mirror's architecture. It should help you to reduce bandwidth no matter what type of project you work on.
+**Zeitstempel-Batching** passt gut in die Architektur von Mirror. Es soll dir helfen, die Bandbreite zu senken, egal an welcher Art von Projekt du arbeitest.
 {% endhint %}
