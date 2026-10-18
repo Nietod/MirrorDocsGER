@@ -26,7 +26,7 @@
   * [Zeitstempel-Batching](manual/general/timestamp-batching.md)
   * [TCP und UDP](manual/general/tcp-and-udp.md)
   * [CCU](manual/general/ccu.md)
-  * [Synchronisierungsrichtung](manual/general/syncdirection.md)
+  * [Sync Direction](manual/general/syncdirection.md)
   * [Round Trip Time (RTT)](manual/general/round-trip-time-rtt.md)
   * [Verbindungsqualität](manual/general/connection-quality.md)
   * [Lag-Kompensation](manual/general/lag-compensation.md)
