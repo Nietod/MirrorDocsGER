@@ -1,15 +1,25 @@
 ---
-description: A multifunctional statistics graph for your Mirror project.
+description: Ein multifunktionaler Statistikgraph für dein Mirror-Projekt.
 ---
 
 # Netzwerkgraph
 
-## How to use:
+<figure><img src="../../.gitbook/assets/Screenshot 2024-09-10 at 15.31.35.png" alt=""><figcaption><p>Vorschau des Netzwerkgraphen auf einem verbundenen Client.</p></figcaption></figure>
 
-1. Locate prefab - Mirror/Components/Profiling/Prefabs/GraphCanvas
-2. Drag prefab into scene, and setup toggle key to activate. (or hook upto your own canvas UI buttons if desired.)
-3. Start editor, press your hotkey, play game, see stats in realtime.
+## Verwendung:
 
-## Customisability:
+1. Suche folgendes Prefab: `Mirror/Components/Profiling/Prefabs/GraphCanvas`
+2. Ziehe das Prefab in die Szene und richte eine Taste zum Aktivieren ein. (Oder verbinde es bei Bedarf mit deinen eigenen Canvas-UI-Buttons.)
+3. Starte den Editor, drücke dein Tastenkürzel, spiele und sieh dir die Statistiken in Echtzeit an.
 
-You can drag individual graph prefabs into your existing game canvas's, and adjust their UI and variables to your liking.
+<figure><img src="../../.gitbook/assets/Screenshot 2024-09-10 at 15.40.07.png" alt=""><figcaption></figcaption></figure>
+
+<figure><img src="../../.gitbook/assets/Screenshot 2024-09-10 at 15.35.45.png" alt=""><figcaption></figcaption></figure>
+
+<figure><img src="../../.gitbook/assets/Screenshot 2024-09-10 at 15.31.09.png" alt=""><figcaption></figcaption></figure>
+
+## Anpassbarkeit:
+
+Du kannst einzelne Graph-Prefabs in deine bestehenden Canvas-Objekte ziehen und deren UI und Variablen nach Belieben anpassen.
+
+<figure><img src="../../.gitbook/assets/Screenshot 2024-09-10 at 18.13.42.png" alt=""><figcaption></figcaption></figure>
