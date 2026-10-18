@@ -1,50 +1,57 @@
 ---
-description: Quick Overview on Mirror's RTT, and how to improve it in your game.
+description: Kurzer Überblick über Mirrors RTT und wie du sie in deinem Spiel verbesserst.
 ---
 
 # Round Trip Time (RTT)
 
 ###
 
-### Understanding RTT
+### RTT verstehen
 
 {% hint style="info" %}
-**Round Trip Time (rtt)** is the time it takes for a message to go to the other end and back.\
-RTT always depends on two factors:
+**Round Trip Time (RTT)** ist die Zeit, die eine Nachricht zur Gegenseite und wieder zurück braucht.\
+Die RTT hängt immer von zwei Faktoren ab:
 
-1. **Latency:** Network Message take some time to travel over the internet.
-2. **Update Interval:** Messages need to be processed and sent back to the other end. If your server's update rate is slow, RTT will be large.
+1. **Latenz:** Netzwerknachrichten brauchen etwas Zeit, um über das Internet zu reisen.
+2. **Update-Intervall:** Nachrichten müssen verarbeitet und zur Gegenseite zurückgeschickt werden. Ist die Update-Rate deines Servers niedrig, fällt die RTT hoch aus.
 {% endhint %}
 
-Mirror calculates round trip time on the client, and on the server:
+Mirror berechnet die Round Trip Time auf dem Client und auf dem Server:
 
-* Clients can find it in `NetworkTime.rtt`
-* Servers can find it in each `NetworkServer.connection.rtt` (different for each connection)
+* Clients finden sie in `NetworkTime.rtt`.
+* Server finden sie in jeder `NetworkServer.connection.rtt` (für jede Verbindung unterschiedlich).
 
-If you want to display **rtt** in your game, you can use our `NetworkPingDisplay` component.
+Wenn du die **RTT** in deinem Spiel anzeigen möchtest, kannst du unsere Komponente `NetworkPingDisplay` verwenden.
 
-### Local Machine RTT
 
-If you run our Tanks demo with a server and a client on the same computer, you'll see an average rtt of around 8 ms:
 
-This may seem strange at first: while 8 ms isn't much, it's still not as low as you would expect on your local computer. Clearly packets won't need 8 ms to travel through your memory.
+### RTT auf dem lokalen Rechner
 
-The reason for this is simple: by default, Mirror's NetworkManager.sendInterval is set to 60 Hz.
+Wenn du unsere Tanks-Demo mit einem Server und einem Client auf demselben Computer startest, siehst du eine durchschnittliche RTT von etwa 8 ms:
 
-This means that network updates happen every 16 milliseconds (1 second / 60).
+<figure><img src="../../.gitbook/assets/2023-07-18 - rtt 8ms.png" alt=""><figcaption><p>Eine Update-Rate von 60 Hz ergibt 8 ms RTT</p></figcaption></figure>
 
-RTT messages may arrive during an update, or while waiting 16 ms for the next update.
+Das mag zunächst seltsam wirken: 8 ms sind zwar nicht viel, aber trotzdem nicht so niedrig, wie du es auf deinem lokalen Computer erwarten würdest. Pakete brauchen sicher keine 8 ms, um durch deinen Arbeitsspeicher zu wandern.
 
-On average, this means that there are 8 milliseconds of wait time for each RTT message.
+Der Grund dafür ist einfach: Standardmäßig ist Mirrors NetworkManager.sendInterval auf 60 Hz eingestellt.
 
-Which is why the above picture shows an RTT of about 8 ms on your local machine.
+Das bedeutet, dass Netzwerk-Updates alle 16 Millisekunden stattfinden (1 Sekunde / 60).
 
-### Optimizing RTT
+RTT-Nachrichten können während eines Updates ankommen oder während der 16 ms Wartezeit bis zum nächsten Update.
 
-A send interval of 60 Hz is a reasonable tradeoff between bandwidth (the more often you send, the larger your bandwidth costs) and RTT. If you want to trade more bandwidth for lower RTT:
+Im Durchschnitt ergeben sich dadurch 8 Millisekunden Wartezeit für jede RTT-Nachricht.
 
-* Increase sendInterval to 120 Hz or more
-* Make sure that VSYNC is disabled (if your screen is running at 60 Hz, Vsync will cap your update rate to 60 Hz)
-* Make sure your game runs fast enough (if your CPU is too slow to achieve 120 Hz, then your send rate obviously can't be 120 Hz)
+Deshalb zeigt das obige Bild eine RTT von etwa 8 ms auf deinem lokalen Rechner.
 
-With an extreme send rate and frame rate, we can easily get the Tanks demo's RTT down to 1-2ms on our local machine. Of course, this isn't recommended in a production game:
+### RTT optimieren
+
+Ein Sendeintervall von 60 Hz ist ein vernünftiger Kompromiss zwischen Bandbreite (je häufiger du sendest, desto höher die Bandbreitenkosten) und RTT. Wenn du mehr Bandbreite gegen eine niedrigere RTT eintauschen möchtest:
+
+* Erhöhe sendInterval auf 120 Hz oder mehr
+* Stelle sicher, dass VSync deaktiviert ist (läuft dein Bildschirm mit 60 Hz, begrenzt VSync deine Update-Rate auf 60 Hz)
+* Stelle sicher, dass dein Spiel schnell genug läuft (ist deine CPU zu langsam für 120 Hz, kann deine Senderate offensichtlich nicht 120 Hz betragen)
+
+Mit einer extremen Senderate und Framerate bringen wir die RTT der Tanks-Demo auf unserem lokalen Rechner problemlos auf 1 bis 2 ms. Für ein Spiel in Entwicklung wird das natürlich nicht empfohlen:
+
+<figure><img src="../../.gitbook/assets/2023-07-18 - rtt 2ms.png" alt=""><figcaption></figcaption></figure>
+
