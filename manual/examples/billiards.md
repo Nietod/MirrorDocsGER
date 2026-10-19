@@ -1,16 +1,18 @@
 # Billiards
 
-**Mirror** comes with simple multiplayer **Billiards** demo.
+<figure><img src="../../.gitbook/assets/2023-08-12 - Prediction demo.png" alt=""><figcaption></figcaption></figure>
 
-Mouse drag the white ball to apply force.
+**Mirror** enthält eine einfache **Billard**-Demo für Mehrspieler.
 
-Billiards is surprisingly easy to implement, which makes this a great demo for beginners!
+Ziehe die weiße Kugel mit der Maus, um Kraft auszuüben.
 
-Additionally, this demo will allow us to test `Client Side Prediction` & Reconciliation:
+Billard ist überraschend einfach umzusetzen, was diese Demo ideal für Einsteiger macht!
 
-* currently, CmdApplyForce is sent to server, and clients see the effect a bit later (latency)
-* in the future, prediction will show the effect immediately with (ideally) very little corrections
+Außerdem können wir mit dieser Demo `Client Side Prediction` und Reconciliation testen:
 
-The demo is intentionally kept extremely simple without any rules or turns.
+* derzeit wird CmdApplyForce an den Server gesendet und die Clients sehen die Wirkung erst etwas später (Latenz)
+* künftig zeigt die Vorhersage die Wirkung sofort, mit (im Idealfall) nur sehr wenigen Korrekturen
 
-This way we can apply force and test physics without much wait time.
+Die Demo ist absichtlich extrem einfach gehalten, ohne Regeln oder Spielzüge.
+
+So können wir Kraft ausüben und die Physik ohne lange Wartezeit testen.
