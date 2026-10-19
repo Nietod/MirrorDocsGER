@@ -1,14 +1,38 @@
 # Basic
 
-The Basic Example illustrates how to manage UI objects from the Player object using locally instantiated `PlayerUI` prefabs with [SyncVars](../guides/synchronization/syncvars.md) and Events
+Das Basic-Beispiel zeigt, wie du UI-Objekte vom Spieler-Objekt aus mit lokal instanziierten `PlayerUI`-Prefabs, [SyncVars](../guides/synchronization/syncvars.md) und Events verwaltest.
 
-The scene Canvas has a `CanvasUI` script with references to its children:
+<div align="left">
 
-The `PlayerUI` prefab is a UI fragment that has a `PlayerUI` script with references to its own children:
+<img src="../../.gitbook/assets/image (2).png" alt="">
 
-The Player script on the Player object has a reference to the `PlayerUI` prefab and three `SyncVars`:
+</div>
 
-The Player script also has three events that are invoked by the [SyncVar hooks](../guides/synchronization/syncvar-hooks.md):
+Das Canvas der Szene hat ein `CanvasUI`-Skript mit Referenzen auf seine Kind-Objekte:
+
+<div align="left">
+
+<img src="../../.gitbook/assets/image (4).png" alt="Canvas der Szene">
+
+</div>
+
+Das `PlayerUI`-Prefab ist ein UI-Fragment mit einem `PlayerUI`-Skript, das Referenzen auf seine eigenen Kind-Objekte hat:
+
+<div align="left">
+
+<img src="../../.gitbook/assets/image (36).png" alt="PlayerUI-Prefab">
+
+</div>
+
+Das Player-Skript auf dem Spieler-Objekt hat eine Referenz auf das `PlayerUI`-Prefab und drei `SyncVars`:
+
+<div align="left">
+
+<img src="../../.gitbook/assets/image (19).png" alt="Spieler-Objekt">
+
+</div>
+
+Das Player-Skript hat außerdem drei Events, die von den [SyncVar Hooks](../guides/synchronization/syncvar-hooks.md) ausgelöst werden:
 
 ```
 public event System.Action<int> OnPlayerNumberChanged;
@@ -16,4 +40,4 @@ public event System.Action<Color32> OnPlayerColorChanged;
 public event System.Action<int> OnPlayerDataChanged;
 ```
 
-When the Player object is spawned on the client, a `PlayerUI` is instantiated as a child of the `PlayersPanel` in the Canvas via the references provided in the `CanvasUI` script, and the `SetPlayer` method is called with the corresponding Player script reference. The `PlayerUI` script subscribes to the events above, and updates its UI elements as the `SyncVars` are updated from the server.
+Wenn das Spieler-Objekt auf dem Client gespawnt wird, wird über die Referenzen im `CanvasUI`-Skript ein `PlayerUI` als Kind-Objekt des `PlayersPanel` im Canvas instanziiert und die Methode `SetPlayer` mit der zugehörigen Referenz auf das Player-Skript aufgerufen. Das `PlayerUI`-Skript abonniert die obigen Events und aktualisiert seine UI-Elemente, sobald die `SyncVars` vom Server aktualisiert werden.
