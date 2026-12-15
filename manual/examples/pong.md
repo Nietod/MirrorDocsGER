@@ -1,23 +1,31 @@
 # Pong
 
-A simple example for "How to built a multiplayer game with Mirror" is Pong, which is included in the AssetStore package of Mirror. It illustrates the usage of NetworkManager, NetworkManagerHUD, NetworkBehaviour, NetworkIdentity, NetworkTransform, NetworkStartPosition and NetworkingAttributes.
+Ein einfaches Beispiel für „Wie man ein Mehrspielerspiel mit Mirror baut“ ist Pong, das im AssetStore-Paket von Mirror enthalten ist. Es zeigt die Verwendung von NetworkManager, NetworkManagerHUD, NetworkBehaviour, NetworkIdentity, NetworkTransform, NetworkStartPosition und NetworkingAttributes.
 
-## Setting the number of players <a href="#setting-the-number-of-players" id="setting-the-number-of-players"></a>
+![](<../../.gitbook/assets/image (78).png>)
 
-First of all, let's have a look at the NetworkManager object in the main scene. When adding the NetworkManager component to a gameobject, a few default settings are already set (**Don't destroy on Load**, **Run in Background**, ...) For playing Pong the maximum number of players is 2, so the setting **Network Info/Max connections** will also be 2. As there are no other scenes (room, online or offline scene) in this sample the properties for **Offline Scene** and **Online Scene** will stay empty.
+## Anzahl der Spieler festlegen <a href="#setting-the-number-of-players" id="setting-the-number-of-players"></a>
 
-## Creating the player <a href="#creating-the-player" id="creating-the-player"></a>
+Sehen wir uns zuerst das NetworkManager-Objekt in der Hauptszene an. Wenn du die NetworkManager-Komponente zu einem GameObject hinzufügst, sind bereits einige Standardeinstellungen gesetzt (**Don't destroy on Load**, **Run in Background**, ...). Für Pong beträgt die maximale Spieleranzahl 2, daher ist auch die Einstellung **Network Info/Max connections** 2. Da es in diesem Beispiel keine weiteren Szenen gibt (Room-, Online- oder Offline-Szene), bleiben die Eigenschaften **Offline Scene** und **Online Scene** leer.
 
-Furthermore every player needs a racket to play with. Each player who joins the game will have his own controllable object, which represents him within the game. This gameobject is called _PlayerObject_. For spawning the _PlayerObject_ a prefab has to be created, containing at least a NetworkIdentity component with **Local Player Authority** checked. The **Local Player Authority** allows the player to control and modify the gameobjects properties (e.g. for movement). The NetworkManager needs a reference to this prefab, which is located in **Spawn Info/Player Prefab**. To have the player movement synchronized over the network, the player prefab also contains a NetworkTransform.
+## Den Spieler erstellen <a href="#creating-the-player" id="creating-the-player"></a>
 
-## Player start position <a href="#player-start-position" id="player-start-position"></a>
+Außerdem braucht jeder Spieler einen Schläger zum Spielen. Jeder Spieler, der dem Spiel beitritt, erhält sein eigenes steuerbares Objekt, das ihn im Spiel repräsentiert. Dieses GameObject heißt _PlayerObject_. Um das _PlayerObject_ zu spawnen, muss ein Prefab erstellt werden, das mindestens eine NetworkIdentity-Komponente mit aktivierter Option **Local Player Authority** enthält. **Local Player Authority** erlaubt dem Spieler, die Eigenschaften des GameObjects zu steuern und zu ändern (z. B. für die Bewegung). Der NetworkManager braucht eine Referenz auf dieses Prefab, die unter **Spawn Info/Player Prefab** liegt. Damit die Spielerbewegung über das Netzwerk synchronisiert wird, enthält das Spieler-Prefab außerdem eine NetworkTransform.
 
-The main scene contains 2 gameobjects with only a NetworkStartPosition component (gameobjects RacketSpawnLeft, RacketSpawnRight in the scene). These transforms will be automatically registered by the NetworkManager as spawning positions.
+![](<../../.gitbook/assets/image (110).png>)
 
-## Setting up the network <a href="#setting-up-the-network" id="setting-up-the-network"></a>
+## Startposition der Spieler <a href="#player-start-position" id="player-start-position"></a>
 
-A very convenient component for establish/testing connections is the [Network Manager HUD](../components/network-manager-hud.md). It provides basic functionality for start a game as Client, Server, or Host (Client and Server at the same time). It requires the Network Manager component.
+Die Hauptszene enthält 2 GameObjects, die nur eine NetworkStartPosition-Komponente haben (die GameObjects RacketSpawnLeft und RacketSpawnRight in der Szene). Diese Transforms registriert der NetworkManager automatisch als Spawnpositionen.
 
-## The ball of Pong <a href="#the-ball-of-pong" id="the-ball-of-pong"></a>
+![](<../../.gitbook/assets/image (91).png>)
 
-The ball is the main focus of Pong, as this is the object needed to score points. Its NetworkIdentity component has neither **Server Only** nor **Local Player Authority** checked, as it's moved by the server physics engine and can be influenced by the players. As with the _PlayerObject_ the position is synchronized via NetworkTransform. When having multiple scenes, the ball can be spawned by the NetworkManager, but to keep this sample simple, it's placed directly within the main scene.
+## Das Netzwerk einrichten <a href="#setting-up-the-network" id="setting-up-the-network"></a>
+
+Eine sehr praktische Komponente zum Aufbauen und Testen von Verbindungen ist das [Network Manager HUD](../components/network-manager-hud.md). Es bietet grundlegende Funktionen, um ein Spiel als Client, Server oder Host (Client und Server gleichzeitig) zu starten. Er benötigt die Network-Manager-Komponente.
+
+<figure><img src="../../.gitbook/assets/image (40).png" alt=""><figcaption><p>Network Manager HUD</p></figcaption></figure>
+
+## Der Ball von Pong <a href="#the-ball-of-pong" id="the-ball-of-pong"></a>
+
+Der Ball steht bei Pong im Mittelpunkt, da man mit ihm Punkte erzielt. Bei seiner NetworkIdentity-Komponente ist weder **Server Only** noch **Local Player Authority** aktiviert, da er von der Physik-Engine des Servers bewegt wird und von den Spielern beeinflusst werden kann. Wie beim _PlayerObject_ wird die Position über NetworkTransform synchronisiert. Bei mehreren Szenen kann der Ball vom NetworkManager gespawnt werden, aber um dieses Beispiel einfach zu halten, ist er direkt in der Hauptszene platziert.
